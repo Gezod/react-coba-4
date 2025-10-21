@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import React, { useRef, useState } from "react"; // TAMBAHKAN React di import
 import {
   View,
   DrawerLayoutAndroid,
@@ -7,106 +7,83 @@ import {
   Text,
   StyleSheet,
 } from "react-native";
-import { Header, Button, Separator } from "./components";
-import {
-  LotsOfStyles,
-  FixedDimensionsBasics,
-  FlexDimensionsBasics,
-  PercentageDimensionsBasics,
-  FlexBasic,
-  FlexDirectionBasics,
-  JustifyContentBasics,
-  AlignItemsLayout,
-  WidthHeightBasics,
-  PositionLayout,
-  DisplayAnImageWithStyle,
-  NativeBaseBasic,
-  GlueStackUIBasic,
-} from "./screens";
 
-// Functional Component
+// Error Boundary untuk menangkap error
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+  
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+  
+  componentDidCatch(error, errorInfo) {
+    console.log('Error caught:', error, errorInfo);
+  }
+  
+  render() {
+    if (this.state.hasError) {
+      return (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'red' }}>
+          <Text style={{ color: 'white', fontSize: 16 }}>Error: {this.state.error?.toString()}</Text>
+        </View>
+      );
+    }
+    
+    return this.props.children;
+  }
+}
+
+// Komponen sederhana untuk testing
+const SimpleButton = ({ text, onPress }) => (
+  <View style={{padding: 10, backgroundColor: 'blue', margin: 5, borderRadius: 5}}>
+    <Text style={{color: 'white'}} onPress={onPress}>{text}</Text>
+  </View>
+);
+
 const App = () => {
-  // State Declaration
-  const [page, setPage] = useState("Lots Of Styles");
-  // Ref Declaration
   const drawer = useRef(null);
-  // Array of Object Declaration
-  const pageArr = [
-    { name: "Lots Of Styles", comp: <LotsOfStyles /> },
-    { name: "Fixed Dimensions Basics", comp: <FixedDimensionsBasics /> },
-    { name: "Flex Dimensions Basics", comp: <FlexDimensionsBasics /> },
-    {
-      name: "Percentage Dimensions Basics",
-      comp: <PercentageDimensionsBasics />,
-    },
-    { name: "Flex Basic", comp: <FlexBasic /> },
-    { name: "Flex Direction Basics", comp: <FlexDirectionBasics /> },
-    { name: "Justify Content Basics", comp: <JustifyContentBasics /> },
-    { name: "Align Items Layout", comp: <AlignItemsLayout /> },
-    { name: "Width Height Basics", comp: <WidthHeightBasics /> },
-    { name: "Position Layout", comp: <PositionLayout /> },
-    { name: "Display An Image With Style", comp: <DisplayAnImageWithStyle /> },
-    { name: "Native Base Basic", comp: <NativeBaseBasic /> },
-    { name: "Gluestack UI Basic", comp: <GlueStackUIBasic /> },
-  ];
-  // Ref Declaration
-  const content = useRef(pageArr[0]);
 
-  // Find in Array of Object
-  content.current = pageArr.find((item) => item.name == page);
-
-  // Arrow Function inside Functional Component
-  const changePage = (drawer, pageName) => {
-    // Close Drawer
-    drawer.current.closeDrawer();
-    // Change state value
-    setPage(pageName);
-  };
-
-  // Arrow Function inside Functional Component
   const navigationView = () => (
     <ScrollView style={styles.drawer}>
-      <Text style={styles.textMenus}>MENUS:</Text>
-      {/* Looping with map() */}
-      {pageArr.map((item, index) => {
-        return (
-          <View key={index}>
-            <Button
-              text={item.name}
-              onPress={() => changePage(drawer, item.name)}
-            />
-            <Separator height={10} />
-          </View>
-        );
-      })}
-      <Button text="Close" onPress={() => drawer.current.closeDrawer()} />
-      <Separator height={30} />
+      <Text style={styles.textMenus}>MENUS TEST:</Text>
+      <SimpleButton text="Test Button 1" onPress={() => drawer.current?.closeDrawer()} />
+      <SimpleButton text="Test Button 2" onPress={() => drawer.current?.closeDrawer()} />
+      <SimpleButton text="Close Drawer" onPress={() => drawer.current?.closeDrawer()} />
     </ScrollView>
   );
 
   return (
-    <DrawerLayoutAndroid
-      ref={drawer}
-      drawerWidth={300}
-      drawerPosition="left"
-      renderNavigationView={navigationView}
-    >
-      <StatusBar style="light" backgroundColor="#AA0002" />
-      <View style={{ flex: 1 }}>
-        <Header drawer={drawer} />
-        {content.current.comp}
-      </View>
-    </DrawerLayoutAndroid>
+    <ErrorBoundary>
+      <DrawerLayoutAndroid
+        ref={drawer}
+        drawerWidth={300}
+        drawerPosition="left"
+        renderNavigationView={navigationView}
+      >
+        <StatusBar style="light" backgroundColor="#AA0002" />
+        <View style={{ flex: 1, backgroundColor: 'green', justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ color: 'white', fontSize: 20, marginBottom: 20 }}>Main Content Area</Text>
+          <SimpleButton text="Open Drawer" onPress={() => drawer.current?.openDrawer()} />
+        </View>
+      </DrawerLayoutAndroid>
+    </ErrorBoundary>
   );
 };
 
 const styles = StyleSheet.create({
-  drawer: { padding: 10, backgroundColor: "#222222", flex: 1 },
+  drawer: { 
+    padding: 20, 
+    backgroundColor: "#333333", 
+    flex: 1 
+  },
   textMenus: {
     color: "white",
-    fontSize: 12,
-    marginBottom: 10,
-    fontWeight: "900",
+    fontSize: 18,
+    marginBottom: 20,
+    fontWeight: "bold",
   },
 });
 
